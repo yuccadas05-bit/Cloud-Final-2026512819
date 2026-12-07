@@ -1,0 +1,149 @@
+{
+    "definition": {
+        "metadata": {
+            "notes": {}
+        },
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "When_an_HTTP_request_is_received": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "topic": {
+                                    "type": "string"
+                                },
+                                "subject": {
+                                    "type": "string"
+                                },
+                                "eventType": {
+                                    "type": "string"
+                                },
+                                "eventTime": {
+                                    "type": "string"
+                                },
+                                "data": {
+                                    "type": "object",
+                                    "properties": {
+                                        "body": {
+                                            "type": "object",
+                                            "properties": {
+                                                "deviceId": {
+                                                    "type": "string"
+                                                },
+                                                "temperature": {
+                                                    "type": "number"
+                                                },
+                                                "humidity": {
+                                                    "type": "number"
+                                                },
+                                                "msgCount": {
+                                                    "type": "integer"
+                                                },
+                                                "timestamp": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        },
+                                        "properties": {
+                                            "type": "object",
+                                            "properties": {}
+                                        },
+                                        "systemProperties": {
+                                            "type": "object",
+                                            "properties": {
+                                                "iothub-content-type": {
+                                                    "type": "string"
+                                                },
+                                                "iothub-content-encoding": {
+                                                    "type": "string"
+                                                },
+                                                "iothub-connection-device-id": {
+                                                    "type": "string"
+                                                },
+                                                "iothub-enqueuedtime": {
+                                                    "type": "string"
+                                                },
+                                                "iothub-message-source": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "dataVersion": {
+                                    "type": "string"
+                                },
+                                "metadataVersion": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "topic",
+                                "subject",
+                                "eventType",
+                                "eventTime",
+                                "data",
+                                "dataVersion",
+                                "metadataVersion"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "actions": {
+            "Send_an_email_(V2)": {
+                "runAfter": {},
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['outlook']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": {
+                        "To": "rajdipraj49@gmail.com",
+                        "Subject": "[S16] Gym ALERT: @{triggerBody()?[0]?['data']?['body']?['temperature']} C, @{triggerBody()?[0]?['data']?['body']?['humidity']} %",
+                        "Body": "<p class=\"editor-paragraph\">Gym alert (S16)</p><p class=\"editor-paragraph\">Device: @{triggerBody()?[0]?['data']?['body']?['deviceId']}<br>Temperature: @{triggerBody()?[0]?['data']?['body']?['temperature']} °C<br>Humidity: @{triggerBody()?[0]?['data']?['body']?['humidity']} %<br>Time (KST): @{convertTimeZone(triggerBody()?[0]?['eventTime'], 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}</p><p class=\"editor-paragraph\">Temperature &gt; 30 °C and Humidity &gt; 65 %. Check the dashboard for live readings.</p>",
+                        "Importance": "Normal"
+                    },
+                    "path": "/v2/Mail",
+                    "retryPolicy": {
+                        "type": "none"
+                    }
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "outlook": {
+                    "id": "/subscriptions/e38164eb-0574-4cf9-b085-86c60e068288/providers/Microsoft.Web/locations/uaenorth/managedApis/outlook",
+                    "connectionId": "/subscriptions/e38164eb-0574-4cf9-b085-86c60e068288/resourceGroups/overobot/providers/Microsoft.Web/connections/outlook",
+                    "connectionName": "outlook",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}
