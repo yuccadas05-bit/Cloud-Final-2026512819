@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <title>SenseCloud Live Dashboard - S16 Fitness Gym</title>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+ <style>
+   body { font-family: Arial, sans-serif; margin: 24px; }
+   #status { font-weight: bold; }
+   .cards { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+   .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px 20px; min-width: 140px; }
+   .value { font-size: 28px; }
+   table { border-collapse: collapse; width: 100%; }
+   th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+   tr.new { background: #fff6cc; }
+   .NO { background: #2e9e4f; color: #fff; }
+   .SOME { background: #c9a000; color: #fff; }
+   .GREAT { background: #e8710a; color: #fff; }
+   .DANGEROUS { background: #d32f2f; color: #fff; }
+   .counters { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 20px; }
+   .counter { flex: 1; min-width: 150px; padding: 12px; border-radius: 8px; text-align: center; }
+   .counter b { display: block; font-size: 32px; }
+ </style>
+</head>
+<body>
+ <h1>SenseCloud Live Dashboard - S16 Fitness Gym</h1>
+ <p>Status: <span id="status">connecting…</span></p>
+ <div class="cards">
+   <div class="card">Temperature<div class="value" id="temp">–</div></div>
+   <div class="card">Humidity<div class="value" id="hum">–</div></div>
+   <div class="card" id="hxcard">Humidex<div class="value" id="hx">–</div><div id="hxstatus">–</div></div>
+ </div>
+
+ <h2>Readings since this page was opened</h2>
+ <div class="counters" id="counters"></div>
+
+ <table>
+   <thead><tr><th>Time</th><th>Device</th><th>Temp (°C)</th><th>Humidity (%)</th><th>Humidex</th><th>Status</th></tr></thead>
+   <tbody id="rows"></tbody>
+ </table>
+
+ <script>
+   const FUNCTION_APP_URL = "https://dht22funcc-gsd5gsdff5cyfubv.uaenorth-01.azurewebsites.net";   // https://, no trailing slash
+   const GETREADINGS_URL  = FUNCTION_APP_URL + "/api/readings";   // anonymous: no key in the page
+   const MAX_ROWS = 20;
+
+   const CLASS = {
+     "NO DISCOMFORT": "NO", "SOME DISCOMFORT": "SOME",
+     "GREAT DISCOMFORT": "GREAT", "DANGEROUS": "DANGEROUS"
+   };
+   // card widget: one counter per status, live readings only
+   const counts = { "NO DISCOMFORT": 0, "SOME DISCOMFORT": 0, "GREAT DISCOMFORT": 0, "DANGEROUS": 0 };
+   const seen = new Set();                                   // never show or count one reading twice
+   const keyOf = r => r.deviceId + "|" + r.receivedAt;
+   const valid = r => r && typeof r.humidex === "number" && CLASS[r.status];
+
+   function renderCounters() {
+     const box = document.getElementById("counters");
+     box.innerHTML = "";
+     for (const s in counts) {
+       const d = document.createElement("div");
+       d.className = "counter " + CLASS[s];
+       d.innerHTML = "<span></span><b></b>";
+       d.querySelector("span").textContent = s;
+       d.querySelector("b").textContent = counts[s];
+       box.appendChild(d);
+     }
+   }
+
+   function addRow(r, isNew) {
+     const tr = document.createElement("tr");
+     if (isNew) tr.classList.add("new");
+     const cells = [new Date(r.receivedAt).toLocaleTimeString(), r.deviceId,
+                    r.temperature, r.humidity, r.humidex.toFixed(2), r.status];
+     cells.forEach((v, i) => {
+       const td = document.createElement("td");
+       td.textContent = v;
+       if (i === 5) td.className = CLASS[r.status];
+       tr.appendChild(td);
+     });
+     const tbody = document.getElementById("rows");
+     tbody.prepend(tr);
+     while (tbody.rows.length > MAX_ROWS) tbody.deleteRow(-1);
+
+     document.getElementById("temp").textContent = r.temperature + " °C";
+     document.getElementById("hum").textContent = r.humidity + " %";
+     document.getElementById("hx").textContent = r.humidex.toFixed(2);
+     document.getElementById("hxstatus").textContent = r.status;
+     document.getElementById("hxcard").className = "card " + CLASS[r.status];
+   }
+
+   // 1. Load history once
+   async function loadHistory() {
+     const res = await fetch(GETREADINGS_URL);
+     const data = await res.json();
+     data.readings.filter(valid).slice().reverse().forEach(r => {   // oldest first
+       seen.add(keyOf(r));
+       addRow(r, false);
+     });
+   }
+
+   // 2. Subscribe to live readings
+   const connection = new signalR.HubConnectionBuilder()
+     .withUrl(`${FUNCTION_APP_URL}/api`, { withCredentials: false })
+     .withAutomaticReconnect()
+     .configureLogging(signalR.LogLevel.Information)
+     .build();
+
+   connection.on("newReading", r => {
+     if (!valid(r)) return;
+     const k = keyOf(r);
+     if (seen.has(k)) return;
+     seen.add(k);
+     counts[r.status]++;
+     renderCounters();
+     addRow(r, true);
+   });
+   connection.onreconnecting(() => status("reconnecting…"));
+   connection.onreconnected(() => status("live"));
+   connection.onclose(() => status("disconnected"));
+
+   function status(s) { document.getElementById("status").textContent = s; }
+
+   renderCounters();
+   loadHistory()
+     .then(() => connection.start())
+     .then(() => status("live"))
+     .catch(err => { status("error, see console"); console.error(err); });
+ </script>
+</body>
+</html>
