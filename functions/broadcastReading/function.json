@@ -1,0 +1,21 @@
+{
+ "bindings": [
+   {
+     "type": "cosmosDBTrigger",
+     "direction": "in",
+     "name": "documents",
+     "connection": "CosmosDbConnection",
+     "databaseName": "iotdb",
+     "containerName": "telemetry",
+     "leaseContainerName": "leases",
+     "createLeaseContainerIfNotExists": true
+   },
+   {
+     "type": "signalR",
+     "direction": "out",
+     "name": "signalRMessages",
+     "hubName": "sensors",
+     "connectionStringSetting": "AzureSignalRConnectionString"
+   }
+ ]
+}
