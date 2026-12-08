@@ -1,0 +1,26 @@
+{
+ "bindings": [
+   {
+     "type": "httpTrigger",
+     "direction": "in",
+     "name": "req",
+     "authLevel": "anonymous",
+     "methods": ["get"],
+     "route": "summaries"
+   },
+   {
+     "type": "http",
+     "direction": "out",
+     "name": "res"
+   },
+   {
+     "type": "cosmosDB",
+     "direction": "in",
+     "name": "summaries",
+     "databaseName": "iotdb",
+     "containerName": "telemetry",
+     "connection": "CosmosDbConnection",
+     "sqlQuery": "SELECT TOP 5 c.periodStart, c.periodEnd, c.count, c.tempAvg, c.tempMin, c.tempMax, c.humAvg, c.humMin, c.humMax, c.humidexAvg, c.humidexMin, c.humidexMax FROM c WHERE c.type = 'summary' AND c.deviceId = 's16-2026512819' ORDER BY c.periodEnd DESC"
+   }
+ ]
+}
