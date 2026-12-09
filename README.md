@@ -64,9 +64,18 @@ The rounded value selects the status (Cosmos DB field `status`): below 30 NO DIS
 | 25 | 50 | 28.23 | NO DISCOMFORT | No |
 | 32 | 70 | 44.89 | GREAT DISCOMFORT | Yes |
 
-## 5. Extension
+## 5. Extension: C4 Hourly summary
 
-TODO
+**What it does.** Every hour a timer Function calculates the average, minimum and maximum of temperature, humidity and humidex for the past hour and stores one summary document. The dashboard shows the latest summaries in a table.
+
+**How it works.**
+- `hourlySummary` (timer trigger, schedule `0 0 * * * *`): a Cosmos DB input binding reads the 300 newest readings of device `s16-2026512819`. The code keeps the readings of the last hour, calculates average, minimum and maximum, and a Cosmos DB output binding writes one document with `type: "summary"` into the same container (partition key `/deviceId`). No new container was created.
+- The summary fields are named `tempAvg`, `humidexAvg` and so on. There is no field called `humidex` in a summary, so `getReadings` and the dashboard never mix summaries with readings.
+- `getSummaries` (HTTP trigger, route `/api/summaries`) returns the 5 newest summaries.
+- The dashboard loads `/api/summaries` and refreshes the table every minute.
+- To test it without waiting an hour, I temporarily changed the schedule to every 2 minutes and then changed it back.
+
+**Why I chose it.** C4 is not a self-study option, so I could build it with what was covered in class (timer trigger and Cosmos DB bindings). It needs no new Azure service and no new Cosmos DB container, which keeps it inside the Azure for Students limits.
 
 ## 6. Problems and solutions
 
