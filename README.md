@@ -37,10 +37,10 @@ All resources are in resource group `overobot` and carry the tags `course=cloud-
 
 | Resource name | Type | Tier / plan | Region | Tags |
 |---|---|---|---|---|
-| overobot-ioot | IoT Hub | TODO-check | UAE North | course=cloud-final, scenario=S16 |
+| overobot-ioot | IoT Hub | F1 (Free) | UAE North | course=cloud-final, scenario=S16 |
 | dht24 | Storage account (raw archive) | Standard LRS, StorageV2 | Indonesia Central | course=cloud-final, scenario=S16 |
-| overobotb822 | Storage account (Function App) | TODO-check | UAE North | course=cloud-final, scenario=S16 |
-| overoboot-cosmos-db | Azure Cosmos DB account | TODO-check | India South Central | course=cloud-final, scenario=S16 |
+| overobotb822 | Storage account (Function App) | Standard LRS | UAE North | course=cloud-final, scenario=S16 |
+| overoboot-cosmos-db | Azure Cosmos DB account | Free tier | India South Central | course=cloud-final, scenario=S16 |
 | Dht22Funcc | Function App | Consumption | UAE North | course=cloud-final, scenario=S16 |
 | ASP-overobot-877f | App Service plan | Consumption (Dynamic) | UAE North | course=cloud-final, scenario=S16 |
 | Dht22Funcc | Application Insights | Workspace-based | UAE North | course=cloud-final, scenario=S16 |
