@@ -66,7 +66,8 @@ The rounded value selects the status (Cosmos DB field `status`): below 30 NO DIS
 
 ## 5. Extension: C4 Hourly summary
 
-**What it does.** Every hour a timer Function calculates the average, minimum and maximum of temperature, humidity and humidex for the past hour and stores one summary document. The dashboard shows the latest summaries in a table.
+**What it does.** 
+Every hour a timer Function calculates the average, minimum and maximum of temperature, humidity and humidex for the past hour and stores one summary document. The dashboard shows the latest summaries in a table.
 
 **How it works.**
 - `hourlySummary` (timer trigger, schedule `0 0 * * * *`): a Cosmos DB input binding reads the 300 newest readings of device `s16-2026512819`. The code keeps the readings of the last hour, calculates average, minimum and maximum, and a Cosmos DB output binding writes one document with `type: "summary"` into the same container (partition key `/deviceId`). No new container was created.
