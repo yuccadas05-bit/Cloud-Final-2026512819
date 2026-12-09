@@ -1,6 +1,6 @@
 # Cloud Computing Final Project: SenseCloud S16 (Fitness Gym)
 
-## 1. Student
+## 1. Student Information
 - Name: Das Yucca
 - Student ID: 2026512819
 - Scenario: S16
