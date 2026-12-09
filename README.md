@@ -62,7 +62,7 @@ The rounded value selects the status (Cosmos DB field `status`): below 30 NO DIS
 | Temperature (C) | Humidity (%) | humidex | status | Email alert |
 |---|---|---|---|---|
 | 25 | 50 | 28.23 | NO DISCOMFORT | No |
-| 32 | 70 | TODO-fill after live test (card: 44.89) | TODO | Yes |
+| 32 | 70 | 44.89 | GREAT DISCOMFORT | Yes |
 
 ## 5. Extension
 
