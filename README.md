@@ -76,7 +76,7 @@ Every hour a timer Function calculates the average, minimum and maximum of tempe
 - The dashboard loads `/api/summaries` and refreshes the table every minute.
 - To test it without waiting an hour, I temporarily changed the schedule to every 2 minutes and then changed it back.
 
-**Why I chose it.** C4 is not a self-study option, so I could build it with what was covered in class (timer trigger and Cosmos DB bindings). It needs no new Azure service and no new Cosmos DB container, which keeps it inside the Azure for Students limits.
+**Why I chose it.** C4 is not a self-study option, so I could build it with (timer trigger and Cosmos DB bindings). It needs no new Azure service and no new Cosmos DB container, which keeps it inside the Azure for Students limits.
 
 ## 6. Problems and solutions
 
