@@ -86,5 +86,4 @@ Every hour a timer Function calculates the average, minimum and maximum of tempe
 4. **Function key in the dashboard URL.** The first version of `getReadings` needed a function key (`?code=`), which would have ended up in the repository. I changed it to anonymous access, so no key is needed in the dashboard.
 
 ## 7. Demo video
-
-TODO
+https://drive.google.com/file/d/13FfeVoZBmxuLKL_-y2c4b13Krz-p391B/view?usp=sharing
